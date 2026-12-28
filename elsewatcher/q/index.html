@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apri ElseWatcher</title>
+<meta name="title-it" content="Apri ElseWatcher">
+<meta name="title-en" content="Open ElseWatcher">
+<meta name="description" content="Il QR di una persona che usa ElseWatcher.">
+<meta name="theme-color" content="#f5f7fa">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+main { min-height: 62vh; display: grid; align-content: center; justify-items: start; gap: 0; padding-top: 1.5rem; padding-bottom: 3rem; }
+.eye { width: 9rem; height: 9rem; border-radius: 50%; border: .55rem solid var(--ink); margin-bottom: 1.8rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 1.9rem; }
+.note { color: var(--soft); max-width: 34rem; }
+h1 { font-size: clamp(2rem, 5.4vw, 3.1rem); }
+</style>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="wrap top">
+  <a href="../"><img src="../assets/logo.png" alt="ElseWatcher" width="185" height="34"></a>
+  <div class="langs" role="group" aria-label="Lingua / Language"><button type="button" data-set="it">Italiano</button><button type="button" data-set="en">English</button></div>
+</header>
+<main class="wrap">
+  <img class="eye" src="../assets/park.svg" alt="" width="144" height="144">
+  <div id="with-code" hidden>
+    <h1><span lang="it">Questo QR è di una persona che usa ElseWatcher</span><span lang="en">This QR belongs to a person who uses ElseWatcher</span></h1>
+    <p lang="it" class="lead">Fotografala con l’app, con il QR in vista: potrai mandarle la foto, in privato.</p><p lang="en" class="lead">Photograph them with the app, with the QR in view: you can send them the photo, privately.</p>
+  </div>
+  <div id="without-code">
+    <h1><span lang="it">Apri ElseWatcher</span><span lang="en">Open ElseWatcher</span></h1>
+    <p lang="it" class="lead">Scegli un luogo e un giorno e guarda le foto di chi c’era.</p><p lang="en" class="lead">Choose a place and a day and see the photos of those who were there.</p>
+  </div>
+  <div class="actions">
+    <a class="button" id="open" hidden href="#"><span lang="it">Apri nell’app</span><span lang="en">Open in the app</span></a>
+    <a class="button dark" data-store="yes" hidden href="#"><span lang="it">Installa da Google Play</span><span lang="en">Install from Google Play</span></a>
+    <a class="button dark" data-store="no" href="../"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
+  </div>
+  <div data-store="no"><p lang="it" class="note">Non hai l’app? È in prova e arriverà presto su Google Play.</p><p lang="en" class="note">You do not have the app? It is being tested and will soon be on Google Play.</p></div>
+  <div id="desktop" hidden><p lang="it" class="note">Apri questa pagina da un telefono Android per usare l’app.</p><p lang="en" class="note">Open this page on an Android phone to use the app.</p></div>
+</main>
+<footer><div class="wrap">
+  <span>© 2026 Giskard</span>
+  <a href="../privacy/"><span lang="it">Privacy</span><span lang="en">Privacy</span></a>
+  <a href="../privacy/#elimina"><span lang="it">Elimina l’account</span><span lang="en">Delete your account</span></a>
+  <a href="mailto:giskard80@gmail.com"><span lang="it">Scrivici</span><span lang="en">Write to us</span></a>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script>
+// The code comes after the #, so the browser never sends it to who hosts this page.
+const code = /^#([\w-]{16})$/.exec(location.hash)?.[1];
+document.getElementById('with-code').hidden = !code;
+document.getElementById('without-code').hidden = !!code;
+if (/android/i.test(navigator.userAgent)) {
+  // where the app is not installed: the store, or this page again without trying a second time
+  const back = new URL(location.href);
+  back.searchParams.set('app', 'no');
+  const address = `intent://${code ? `q/${code}` : ''}#Intent;scheme=elsewatcher;package=com.elsewatcher.mobile;S.browser_fallback_url=${encodeURIComponent(STORE || back.href)};end`;
+  const open = document.getElementById('open');
+  open.href = address;
+  open.hidden = false;
+  if (new URLSearchParams(location.search).get('app') !== 'no') location.href = address;
+} else document.getElementById('desktop').hidden = false;
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "ElseWatcher",
+  "description": "Guarda un altro luogo, un altro giorno. App Android: vetrina, privacy e pagina aperta dai QR personali.",
+  "links": [
+    { "label": "Vetrina dell'app", "href": "elsewatcher/" },
+    { "label": "Norme sulla privacy / Privacy Policy", "href": "elsewatcher/privacy/" }
+  ]
+}
