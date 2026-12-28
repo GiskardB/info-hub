@@ -62,7 +62,7 @@ if (/android/i.test(navigator.userAgent)) {
   const open = document.getElementById('open');
   open.href = address;
   open.hidden = false;
-  if (new URLSearchParams(location.search).get('app') !== 'no') location.href = address;
+  if (new URLSearchParams(location.search).get('app') !== 'no') addEventListener('load', () => { location.href = address; });
 } else document.getElementById('desktop').hidden = false;
 </script>
 </body>
