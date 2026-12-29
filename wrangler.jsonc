@@ -1,0 +1,7 @@
+{
+  // Cloudflare: pubblica la sola vetrina elsewatcher su https://elsewatcher.com a ogni push.
+  // Le altre vetrine restano su GitHub Pages. Il nome è quello del progetto su Cloudflare.
+  "name": "info-hub",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./_site/elsewatcher" }
+}
