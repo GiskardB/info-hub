@@ -27,6 +27,9 @@
 .where { margin-top: 1.2rem; min-height: 3.6rem; }
 .where strong { display: block; font-weight: 800; font-size: 1.25rem; letter-spacing: -.02em; }
 .where span { color: var(--soft); }
+.about { padding-bottom: 5rem; }
+.about h3 { margin-top: 1.8rem; }
+.about p { color: var(--soft); max-width: 44rem; }
 .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4.5rem 3.5rem; align-items: center; padding-top: 1rem; }
 .phone { justify-self: center; width: min(100%, 19rem); border-radius: 2.1rem; border: .5rem solid var(--ink); background: var(--ink); overflow: hidden; }
 .phone img { display: block; width: 100%; height: auto; border-radius: 1.6rem; }
@@ -74,6 +77,15 @@
   </div>
 </section>
 
+<section class="wrap about" id="app">
+  <h2><span lang="it">Che cos’è ElseWatcher</span><span lang="en">What ElseWatcher is</span></h2>
+  <p lang="it">ElseWatcher è un’app Android gratuita per cercare foto e video per luogo e data. Mostra quelli pubblicati dalle persone e dalle raccolte pubbliche, mette le tue foto private su una mappa che vedi solo tu e ti lascia pubblicare quelle che scegli.</p><p lang="en">ElseWatcher is a free Android app to search photos and videos by place and date. It shows those published by people and by public collections, puts your private photos on a map only you can see, and lets you publish the ones you choose.</p>
+  <h3><span lang="it">Come usa il tuo account Google</span><span lang="en">How it uses your Google account</span></h3>
+  <p lang="it">Solo se lo vuoi tu, e per due cose: entrare nell’app senza password, e importare da Google Foto le foto e i video che scegli uno per uno. Non vede il resto della tua libreria. <a href="privacy/#google">Come trattiamo i dati di Google</a></p><p lang="en">Only if you want it to, and for two things: signing in without a password, and importing from Google Photos the photos and videos you pick one by one. It cannot see the rest of your library. <a href="privacy/#google-data">How we handle Google data</a></p>
+  <h3><span lang="it">Nessuna immagine creata con l’IA</span><span lang="en">No AI-generated images</span></h3>
+  <p lang="it">ElseWatcher non ha funzioni per creare immagini o video con l’intelligenza artificiale, e non usa le API di Google per creare immagini intime non consensuali (AI NCII). Nudo e immagini intime sono vietati: <a href="privacy/#condizioni">leggi le condizioni d’uso</a>.</p><p lang="en">ElseWatcher has no features to create images or videos with artificial intelligence, and does not use Google APIs to create non-consensual intimate imagery (AI NCII). Nudity and intimate images are forbidden: <a href="privacy/#terms">read the terms of use</a>.</p>
+</section>
+
 <section class="wrap ways">
   <div class="phone"><img src="assets/app-home-it.webp" data-it="assets/app-home-it.webp" data-en="assets/app-home-en.webp" data-alt-it="La schermata iniziale: si cerca un luogo e si sceglie il periodo" data-alt-en="The home screen: search for a place and choose the period" alt="La schermata iniziale: si cerca un luogo e si sceglie il periodo" width="585" height="1200" loading="lazy"></div>
   <div class="say">
@@ -91,7 +103,7 @@
 
 <section class="night"><div class="wrap">
   <h2><span lang="it">Curiosi del mondo, non di te</span><span lang="en">Curious about the world, not about you</span></h2>
-  <p lang="it">Le tue foto private restano sul telefono: non le copiamo e non le guardiamo. Parte solo quello che decidi tu.</p><p lang="en">Your private photos stay on your phone: we do not copy them or look at them. Only what you choose ever leaves.</p>
+  <p lang="it">Le tue foto private restano sul telefono: non le copiamo e non le guardiamo. Una foto parte solo se la pubblichi o la mandi tu.</p><p lang="en">Your private photos stay on your phone: we do not copy them or look at them. A photo only leaves if you publish it or send it.</p>
   <dl class="facts">
     <div><dt><span lang="it">In aereo, in montagna, ovunque</span><span lang="en">On a plane, up a mountain, anywhere</span></dt><dd><span lang="it">Il tuo mondo si apre anche senza rete. Quello che fai intanto parte da solo quando torna la connessione.</span><span lang="en">Your world opens without a network too. What you do meanwhile is sent by itself when the connection is back.</span></dd></div>
     <div><dt><span lang="it">Il posto sì, l’indirizzo no</span><span lang="en">The place, never the address</span></dt><dd><span lang="it">Quando pubblichi, gli altri vedono la zona, con circa 100 metri di margine. Mai il punto esatto.</span><span lang="en">When you publish, others see the area, give or take about 100 metres. Never the exact spot.</span></dd></div>
