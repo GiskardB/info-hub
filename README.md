@@ -44,11 +44,14 @@ App Android per guardare le foto di un luogo e di un giorno (`com.elsewatcher.mo
 
 | Pagina | URL pubblico |
 | --- | --- |
-| Vetrina dell'app | <https://giskardb.github.io/info-hub/elsewatcher/> |
-| **Norme sulla privacy** | **<https://giskardb.github.io/info-hub/elsewatcher/privacy/>** |
-| Eliminazione dell'account | <https://giskardb.github.io/info-hub/elsewatcher/privacy/#elimina> |
-| Pagina aperta dai QR | `https://giskardb.github.io/info-hub/elsewatcher/q/#CODICE` |
+| Vetrina dell'app | <https://elsewatcher.com/> |
+| **Norme sulla privacy** | **<https://elsewatcher.com/privacy/>** |
+| Eliminazione dell'account | <https://elsewatcher.com/privacy/#elimina> |
+| Pagina aperta dai QR | `https://elsewatcher.com/q/#CODICE` |
 
+> Cloudflare la pubblica su `elsewatcher.com` a ogni push (`wrangler.jsonc`). La copia su GitHub Pages resta, per i QR
+> già mostrati con il vecchio indirizzo.
+>
 > La pagina dei QR apre l'app se è installata. Il codice sta dopo `#`: il browser non lo manda a chi ospita il sito.
 > Quando l'app è sul Play Store, scrivere il suo indirizzo in `STORE`, in `elsewatcher/assets/site.js`: compaiono i
 > pulsanti di installazione e chi non ha l'app viene mandato lì. **L'indirizzo `q/` è dentro i QR: non va spostato.**
