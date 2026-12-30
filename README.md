@@ -48,6 +48,7 @@ App Android per guardare le foto di un luogo e di un giorno (`com.elsewatcher.mo
 | **Norme sulla privacy** | **<https://elsewatcher.com/privacy/>** |
 | Eliminazione dell'account | <https://elsewatcher.com/privacy/#elimina> |
 | Pagina aperta dai QR | `https://elsewatcher.com/q/#CODICE` |
+| Pagina aperta dalla firma nelle foto | `https://elsewatcher.com/F/CODICE` (`_redirects` → `firma/`; indirizzo definitivo) |
 
 > Cloudflare la pubblica su `elsewatcher.com` a ogni push (`wrangler.jsonc`). La copia su GitHub Pages resta, per i QR
 > già mostrati con il vecchio indirizzo.

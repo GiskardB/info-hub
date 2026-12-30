@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="it" data-lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una foto di ElseWatcher</title>
+<meta name="title-it" content="Una foto di ElseWatcher">
+<meta name="title-en" content="A photo from ElseWatcher">
+<meta name="description" content="La pagina aperta dal QR di una foto pubblicata su ElseWatcher.">
+<meta name="theme-color" content="#f5f7fa">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- shown under /F/<code> (see _redirects): the addresses start from the root -->
+<link rel="icon" href="/assets/icon.png">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+main { min-height: 62vh; padding-top: .8rem; padding-bottom: 3rem; }
+#content { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1.4rem 2.6rem; align-items: center; }
+#content img, #content video { display: block; width: 100%; max-height: 78vh; object-fit: contain; border-radius: 18px; background: #0f1626; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
+.where { font-weight: 800; margin-top: 1rem; overflow-wrap: anywhere; }
+.words { overflow-wrap: anywhere; }
+.soft, .note { color: var(--soft); }
+.note { font-size: .95rem; }
+.tag { display: inline-block; margin-top: 1rem; padding: .3rem .9rem; border-radius: 999px; background: var(--line); font-size: .95rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.6rem; }
+.state { display: grid; min-height: 52vh; align-content: center; justify-items: start; }
+@media (max-width: 760px) { #content { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a href="/"><img src="/assets/logo.png" alt="ElseWatcher" width="185" height="34"></a>
+  <div class="langs" role="group" aria-label="Lingua / Language"><button type="button" data-set="it">Italiano</button><button type="button" data-set="en">English</button></div>
+</header>
+<main class="wrap">
+  <p id="wait" class="soft" role="status"><span lang="it">Un momento…</span><span lang="en">One moment…</span></p>
+  <article id="content" hidden>
+    <div id="picture"></div>
+    <div>
+      <h1><span lang="it">Pubblicata da </span><span lang="en">Published by </span><span id="who"></span></h1>
+      <p class="words" id="caption"></p>
+      <p class="where" id="where"></p>
+      <p class="soft" id="when" style="margin-top:0"></p>
+      <span class="tag" id="ai" hidden><span lang="it">Creata con l’AI, lo dice il file</span><span lang="en">Made with AI, the file says so</span></span>
+      <span class="tag" id="ai-edited" hidden><span lang="it">Ritoccata con l’AI, lo dice il file</span><span lang="en">Edited with AI, the file says so</span></span>
+      <div class="actions">
+        <a class="button" id="open" hidden href="#"><span lang="it">Apri nell’app</span><span lang="en">Open in the app</span></a>
+        <a class="button dark" href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
+      </div>
+      <p class="note"><span lang="it">Il QR nella foto indica chi l’ha pubblicata su ElseWatcher. Non prova di chi sia la foto.</span><span lang="en">The QR in the photo tells who published it on ElseWatcher. It does not prove whose photo it is.</span></p>
+    </div>
+  </article>
+  <div class="state" id="gone" hidden>
+    <h1><span lang="it">Questo contenuto non è più disponibile</span><span lang="en">This content is no longer available</span></h1>
+    <p class="lead"><span lang="it">Chi l’ha pubblicato può averlo tolto, o il codice non è giusto.</span><span lang="en">Whoever published it may have removed it, or the code is not right.</span></p>
+    <div class="actions"><a class="button dark" href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a></div>
+  </div>
+  <div class="state" id="failed" hidden>
+    <h1><span lang="it">Non riesco a caricare la foto</span><span lang="en">I cannot load the photo</span></h1>
+    <p class="lead"><span lang="it">Controlla la connessione e riprova.</span><span lang="en">Check your connection and try again.</span></p>
+    <div class="actions"><button class="button" type="button" id="again"><span lang="it">Riprova</span><span lang="en">Try again</span></button></div>
+  </div>
+</main>
+<footer><div class="wrap">
+  <span>© 2026 Giskard</span>
+  <a href="/privacy/">Privacy</a>
+  <a href="mailto:giskard80@gmail.com"><span lang="it">Segnala o scrivici</span><span lang="en">Report or write to us</span></a>
+</div></footer>
+<script src="/assets/site.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  // /F/7K2M9QXA, as written in the QR; whoever copies it by hand may use small letters
+  const code = /^\/f\/([0-9a-z]{8})\/?$/i.exec(location.pathname)?.[1].toUpperCase();
+  const show = (id) => ['wait', 'content', 'gone', 'failed'].forEach((one) => { $(one).hidden = one !== id; });
+  let photo = null;
+  // the times of ElseWatcher are those of the clock where the picture was taken
+  const date = () => { if (photo) $('when').textContent = new Date(photo.takenAt).toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+  document.addEventListener('lang', date);
+
+  async function load() {
+    if (!code) return show('gone');
+    show('wait');
+    let answer;
+    try {
+      answer = await fetch(`https://api.elsewatcher.com/v1/signed/${code}`, { signal: AbortSignal.timeout(15000) });
+      if (answer.status === 404) return show('gone');
+      if (!answer.ok) throw new Error(String(answer.status));
+      answer = await answer.json();
+    } catch {
+      return show('failed');
+    }
+    photo = answer.photo;
+    const what = document.createElement(photo.videoUrl ? 'video' : 'img');
+    if (photo.videoUrl) Object.assign(what, { src: photo.videoUrl, poster: photo.largeUrl, controls: true, playsInline: true, preload: 'none' });
+    else Object.assign(what, { src: photo.largeUrl, alt: photo.title || answer.place });
+    if (photo.width && photo.height) what.style.aspectRatio = `${photo.width} / ${photo.height}`;
+    $('picture').replaceChildren(what);
+    // written as text: what people write is never read as a page
+    $('who').textContent = photo.authorName ?? 'ElseWatcher';
+    $('caption').textContent = photo.title ?? '';
+    $('where').textContent = answer.place;
+    $('ai').hidden = photo.declared !== 'ai';
+    $('ai-edited').hidden = photo.declared !== 'ai-edited';
+    date();
+    if (/android/i.test(navigator.userAgent)) {
+      $('open').href = `intent://f/${code}#Intent;scheme=elsewatcher;package=com.elsewatcher.mobile;S.browser_fallback_url=${encodeURIComponent(STORE || new URL('/', location.href).href)};end`;
+      $('open').hidden = false;
+    }
+    show('content');
+  }
+  $('again').addEventListener('click', () => void load());
+  void load();
+}
+</script>
+</body>
+</html>
