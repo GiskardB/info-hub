@@ -6,7 +6,7 @@
 <title>Una foto di ElseWatcher</title>
 <meta name="title-it" content="Una foto di ElseWatcher">
 <meta name="title-en" content="A photo from ElseWatcher">
-<meta name="description" content="La pagina aperta dal QR di una foto pubblicata su ElseWatcher.">
+<meta name="description" content="Una foto condivisa da ElseWatcher: si apre una volta sola.">
 <meta name="theme-color" content="#f5f7fa">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -35,6 +35,11 @@ h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
 </header>
 <main class="wrap">
   <p id="wait" class="soft" role="status"><span lang="it">Un momento…</span><span lang="en">One moment…</span></p>
+  <div class="state" id="ask" hidden>
+    <h1><span lang="it">Hai una foto da vedere</span><span lang="en">There is a photo for you</span></h1>
+    <p class="lead"><span lang="it">Si apre una volta sola: tocca quando vuoi vederla.</span><span lang="en">It opens only once: tap when you are ready.</span></p>
+    <div class="actions"><button class="button" type="button" id="see"><span lang="it">Guarda la foto</span><span lang="en">See the photo</span></button></div>
+  </div>
   <article id="content" hidden>
     <div id="picture"></div>
     <div>
@@ -45,12 +50,23 @@ h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
       <span class="tag" id="ai" hidden><span lang="it">Creata con l’AI, lo dice il file</span><span lang="en">Made with AI, the file says so</span></span>
       <span class="tag" id="ai-edited" hidden><span lang="it">Ritoccata con l’AI, lo dice il file</span><span lang="en">Edited with AI, the file says so</span></span>
       <div class="actions">
-        <a class="button" id="open" hidden href="#"><span lang="it">Apri nell’app</span><span lang="en">Open in the app</span></a>
-        <a class="button dark" href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
+        <a class="button" data-store="yes" hidden href="#"><span lang="it">Scarica l’app</span><span lang="en">Get the app</span></a>
+        <a class="button dark" data-app hidden href="#"><span lang="it">Apri nell’app</span><span lang="en">Open in the app</span></a>
+        <a class="button dark" data-store="no" href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
       </div>
-      <p class="note"><span lang="it">Il QR nella foto indica chi l’ha pubblicata su ElseWatcher. Non prova di chi sia la foto.</span><span lang="en">The QR in the photo tells who published it on ElseWatcher. It does not prove whose photo it is.</span></p>
+      <p class="note"><span lang="it">Chiusa questa pagina, la foto si rivede solo nell’app. Il nome è di chi l’ha pubblicata su ElseWatcher: non prova di chi sia la foto.</span><span lang="en">Once this page is closed, the photo can be seen again only in the app. The name is of who published it on ElseWatcher: it does not prove whose photo it is.</span></p>
     </div>
   </article>
+  <div class="state" id="used" hidden>
+    <h1><span lang="it">Questo link è scaduto</span><span lang="en">This link has expired</span></h1>
+    <p class="lead"><span lang="it">La foto è già stata aperta. Per vederla scarica l’app ufficiale di ElseWatcher.</span><span lang="en">The photo has already been opened. To see it, get the official ElseWatcher app.</span></p>
+    <div class="actions">
+      <a class="button" data-store="yes" hidden href="#"><span lang="it">Scarica da Google Play</span><span lang="en">Get it on Google Play</span></a>
+      <a class="button dark" data-app hidden href="#"><span lang="it">Ho già l’app: apri la foto</span><span lang="en">I have the app: open the photo</span></a>
+      <a class="button dark" data-store="no" href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
+    </div>
+    <p class="note" data-store="no"><span lang="it">L’app sta per arrivare su Google Play.</span><span lang="en">The app is coming soon to Google Play.</span></p>
+  </div>
   <div class="state" id="gone" hidden>
     <h1><span lang="it">Questo contenuto non è più disponibile</span><span lang="en">This content is no longer available</span></h1>
     <p class="lead"><span lang="it">Chi l’ha pubblicato può averlo tolto, o il codice non è giusto.</span><span lang="en">Whoever published it may have removed it, or the code is not right.</span></p>
@@ -71,26 +87,44 @@ h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
 <script>
 {
   const $ = (id) => document.getElementById(id);
-  // /F/7K2M9QXA, as written in the QR; whoever copies it by hand may use small letters
-  const code = /^\/f\/([0-9a-z]{8})\/?$/i.exec(location.pathname)?.[1].toUpperCase();
-  const show = (id) => ['wait', 'content', 'gone', 'failed'].forEach((one) => { $(one).hidden = one !== id; });
+  // /F/7K2M9QXA is the QR written on a photo, in many hands: it opens once in each browser, which remembers it by itself.
+  // With ten letters it is a link somebody shared: it opens once, for whoever comes first (the server knows).
+  const code = /^\/f\/([0-9a-z]{8}|[0-9a-z]{10})\/?$/i.exec(location.pathname)?.[1].toUpperCase();
+  const show = (id) => ['wait', 'ask', 'content', 'used', 'gone', 'failed'].forEach((one) => { $(one).hidden = one !== id; });
   let photo = null;
   // the times of ElseWatcher are those of the clock where the picture was taken
   const date = () => { if (photo) $('when').textContent = new Date(photo.takenAt).toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
   document.addEventListener('lang', date);
 
+  const SEEN = `elsewatcher.seen.${code}`;
+  const seen = () => { try { return localStorage.getItem(SEEN) !== null; } catch { return false; } };
+
+  /** GET asks if it is still to be opened and uses nothing; POST opens it. Null when there is nothing to show: already told. */
+  async function call(method) {
+    show('wait');
+    try {
+      const answer = await fetch(`https://api.elsewatcher.com/v1/signed/${code}/open`, { method, signal: AbortSignal.timeout(15000) });
+      if (answer.status === 404) show('gone');
+      else if (answer.status === 410) show('used');
+      else if (!answer.ok) throw new Error(String(answer.status));
+      else return await answer.json();
+    } catch {
+      show('failed');
+    }
+    return null;
+  }
+
+  // a tap is asked for, because the programs that show previews of links open the pages too
   async function load() {
     if (!code) return show('gone');
-    show('wait');
-    let answer;
-    try {
-      answer = await fetch(`https://api.elsewatcher.com/v1/signed/${code}`, { signal: AbortSignal.timeout(15000) });
-      if (answer.status === 404) return show('gone');
-      if (!answer.ok) throw new Error(String(answer.status));
-      answer = await answer.json();
-    } catch {
-      return show('failed');
-    }
+    const answer = await call('GET');
+    if (answer) show(answer.open && !seen() ? 'ask' : 'used');
+  }
+
+  async function open() {
+    const answer = await call('POST');
+    if (!answer) return;
+    try { localStorage.setItem(SEEN, '1'); } catch { /* storage switched off: a QR opens again */ }
     photo = answer.photo;
     const what = document.createElement(photo.videoUrl ? 'video' : 'img');
     if (photo.videoUrl) Object.assign(what, { src: photo.videoUrl, poster: photo.largeUrl, controls: true, playsInline: true, preload: 'none' });
@@ -104,12 +138,13 @@ h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
     $('ai').hidden = photo.declared !== 'ai';
     $('ai-edited').hidden = photo.declared !== 'ai-edited';
     date();
-    if (/android/i.test(navigator.userAgent)) {
-      $('open').href = `intent://f/${code}#Intent;scheme=elsewatcher;package=com.elsewatcher.mobile;S.browser_fallback_url=${encodeURIComponent(STORE || new URL('/', location.href).href)};end`;
-      $('open').hidden = false;
-    }
     show('content');
   }
+  if (code && /android/i.test(navigator.userAgent)) document.querySelectorAll('[data-app]').forEach((a) => {
+    a.href = `intent://f/${code}#Intent;scheme=elsewatcher;package=com.elsewatcher.mobile;S.browser_fallback_url=${encodeURIComponent(STORE || new URL('/', location.href).href)};end`;
+    a.hidden = false;
+  });
+  $('see').addEventListener('click', () => void open());
   $('again').addEventListener('click', () => void load());
   void load();
 }
