@@ -37,8 +37,22 @@ main { min-height: 74vh; padding-top: .4rem; padding-bottom: 2.4rem; }
 .over::after { width: 3px; height: 62px; background: #fff; }
 #content { max-width: 46rem; margin: 0 auto; }
 #picture { position: relative; }
-#picture img, #picture video { display: block; width: 100%; max-height: 72vh; object-fit: contain; border-radius: 22px; background: #0f1626; }
-#picture .clock { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-width: 2px; pointer-events: none; }
+#picture canvas, #picture video { display: block; width: 100%; max-height: 72vh; object-fit: contain; border-radius: 22px; background: #0f1626; }
+/* the 30 seconds: a ring that empties */
+.ring { position: absolute; top: 12px; right: 12px; width: 54px; height: 54px; border-radius: 50%; background: #0f1626a6; pointer-events: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke-width: 3; }
+.ring circle { stroke: #fff4; }
+.ring circle + circle { stroke: #fff; stroke-dasharray: 100; }
+/* copying is made harder, not impossible: a photograph of the screen always works */
+#content, #keep { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#picture.covered canvas, #picture.covered video { visibility: hidden; }
+#picture.covered { border-radius: 22px; background: #5d86ab; }
+@media print { main { display: none; } }
+#keep { background: var(--line); gap: 1.2rem; padding: 1.2rem; text-align: center; }
+#keep .clock { background: var(--blue); border: 0; }
+#keep p { margin: 0; max-width: 22rem; }
+#keep .button { max-width: 22rem; }
+#keep img { width: min(15rem, 60vw); border-radius: 18px; }
 h1 { font-size: 1.5rem; margin: 1rem 0 0; overflow-wrap: anywhere; }
 #content p { margin: .15rem 0 0; overflow-wrap: anywhere; }
 #content .button { display: flex; margin-top: 1.3rem; }
@@ -59,14 +73,23 @@ h1 { font-size: 1.5rem; margin: 1rem 0 0; overflow-wrap: anywhere; }
     <span class="heard"><span lang="it">Apri la foto, una volta sola</span><span lang="en">Open the photo, only once</span></span>
   </button>
   <article id="content" hidden>
-    <div id="picture"><span class="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span></div>
+    <div id="picture"><span class="ring" role="timer"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915"/><circle cx="18" cy="18" r="15.915"/></svg><b id="seconds"></b></span></div>
     <h1 id="who"></h1>
     <p id="caption"></p>
     <p class="soft" id="where"></p>
     <span class="tag" id="ai" hidden><span lang="it">Creata con l’AI, lo dice il file</span><span lang="en">Made with AI, the file says so</span></span>
     <span class="tag" id="ai-edited" hidden><span lang="it">Ritoccata con l’AI, lo dice il file</span><span lang="en">Edited with AI, the file says so</span></span>
-    <a class="button" data-go href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
+    <a class="button" id="discover" data-go href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
   </article>
+  <!-- a private photo, after its 30 seconds: only in the app, for a little while -->
+  <div class="card" id="keep" hidden>
+    <span class="clock" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+    <img id="qr" alt="QR" hidden>
+    <p id="on-phone" hidden><strong><span lang="it">Inquadra il codice con il tuo telefono Android</span><span lang="en">Scan the code with your Android phone</span></strong></p>
+    <a class="button" id="take" href="/"><span lang="it">Scarica l’immagine privatamente su app</span><span lang="en">Download the picture privately in the app</span></a>
+    <p id="no-app" hidden><span data-store="yes" lang="it">Installa ElseWatcher, poi torna qui e tocca di nuovo. <a data-store="yes" href="/">Google Play</a></span><span data-store="yes" lang="en">Install ElseWatcher, then come back here and tap again. <a data-store="yes" href="/">Google Play</a></span><span data-store="no" lang="it">Su questo telefono non c’è ancora ElseWatcher: arriverà presto su Google Play.</span><span data-store="no" lang="en">ElseWatcher is not on this phone yet: it is coming soon to Google Play.</span></p>
+    <p class="soft"><span lang="it">Tra <b class="left"></b> viene cancellata</span><span lang="en">It is deleted in <b class="left"></b></span></p>
+  </div>
   <div class="card" id="used" hidden>
     <span class="clock over"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
     <span class="heard" role="status"><span lang="it">La foto è già stata aperta</span><span lang="en">The photo has already been opened</span></span>
@@ -92,8 +115,12 @@ h1 { font-size: 1.5rem; margin: 1rem 0 0; overflow-wrap: anywhere; }
   const $ = (id) => document.getElementById(id);
   // /F/7K2M9QXA is the QR written on a photo, in many hands: it opens once in each browser, which remembers it by itself.
   // With ten letters it is a link somebody shared: it opens once, for whoever comes first (the server knows).
-  const code = /^\/f\/([0-9a-z]{8}|[0-9a-z]{10})\/?$/i.exec(location.pathname)?.[1].toUpperCase();
-  const show = (id) => ['wait', 'ask', 'content', 'used', 'gone', 'failed'].forEach((one) => { $(one).hidden = one !== id; });
+  // With sixteen it is the link of a private photo: after that one time it can be had only in the app, by who opened it.
+  const code = /^\/f\/([0-9a-z]{8}|[0-9a-z]{10}|[0-9a-z]{16})\/?$/i.exec(location.pathname)?.[1].toUpperCase();
+  const secret = code?.length === 16;
+  const API = `https://api.elsewatcher.com/v1/${secret ? 'private' : 'signed'}/${code}`;
+  const android = /android/i.test(navigator.userAgent);
+  const show = (id) => ['wait', 'ask', 'content', 'keep', 'used', 'gone', 'failed'].forEach((one) => { $(one).hidden = one !== id; });
   let photo = null;
   // the times of ElseWatcher are those of the clock where the picture was taken
   let place = '';
@@ -107,7 +134,7 @@ h1 { font-size: 1.5rem; margin: 1rem 0 0; overflow-wrap: anywhere; }
   async function call(method) {
     show('wait');
     try {
-      const answer = await fetch(`https://api.elsewatcher.com/v1/signed/${code}/open`, { method, signal: AbortSignal.timeout(15000) });
+      const answer = await fetch(`${API}/open`, { method, signal: AbortSignal.timeout(15000) });
       if (answer.status === 404) show('gone');
       else if (answer.status === 410) show('used');
       else if (!answer.ok) throw new Error(String(answer.status));
@@ -121,6 +148,7 @@ h1 { font-size: 1.5rem; margin: 1rem 0 0; overflow-wrap: anywhere; }
   // a tap is asked for, because the programs that show previews of links open the pages too
   async function load() {
     if (!code) return show('gone');
+    if (secret && kept()) return keep();
     const answer = await call('GET');
     if (answer) show(answer.open && !seen() ? 'ask' : 'used');
   }
@@ -129,25 +157,140 @@ h1 { font-size: 1.5rem; margin: 1rem 0 0; overflow-wrap: anywhere; }
     const answer = await call('POST');
     if (!answer) return;
     try { localStorage.setItem(SEEN, '1'); } catch { /* storage switched off: a QR opens again */ }
-    photo = answer.photo;
-    const what = document.createElement(photo.videoUrl ? 'video' : 'img');
-    if (photo.videoUrl) Object.assign(what, { src: photo.videoUrl, poster: photo.largeUrl, controls: true, playsInline: true, preload: 'none' });
-    else Object.assign(what, { src: photo.largeUrl, alt: photo.title || answer.place });
-    if (photo.width && photo.height) what.style.aspectRatio = `${photo.width} / ${photo.height}`;
+    // the ten minutes start now, whatever the clock of this computer says
+    if (secret) remember({ claim: answer.claim, until: Date.now() + answer.left * 1000 });
+    photo = secret ? null : answer.photo;
+    const { width, height, videoUrl } = photo ?? answer;
+    let what;
+    if (videoUrl) {
+      what = document.createElement('video');
+      Object.assign(what, { src: videoUrl, poster: photo.largeUrl, controls: true, playsInline: true, preload: 'auto', disablePictureInPicture: true });
+      what.setAttribute('controlslist', 'nodownload noremoteplayback');
+    } else {
+      // drawn, not put in the page as a picture: there is no picture to save or to drag away
+      const picture = new Image();
+      picture.src = secret ? answer.image : photo.largeUrl;
+      try { await picture.decode(); } catch { return secret ? keep() : show('failed'); }
+      what = document.createElement('canvas');
+      what.width = picture.naturalWidth;
+      what.height = picture.naturalHeight;
+      what.getContext('2d').drawImage(picture, 0, 0);
+      what.setAttribute('role', 'img');
+      what.setAttribute('aria-label', photo?.title || answer.place || document.title);
+    }
+    if (width && height) what.style.aspectRatio = `${width} / ${height}`;
     $('picture').prepend(what);
     // written as text: what people write is never read as a page
-    $('who').textContent = photo.authorName ?? 'ElseWatcher';
-    $('caption').textContent = photo.title ?? '';
+    $('who').textContent = secret ? '' : (photo.authorName ?? 'ElseWatcher');
+    $('caption').textContent = photo?.title ?? '';
     place = answer.place ?? '';
-    $('ai').hidden = photo.declared !== 'ai';
-    $('ai-edited').hidden = photo.declared !== 'ai-edited';
+    $('ai').hidden = photo?.declared !== 'ai';
+    $('ai-edited').hidden = photo?.declared !== 'ai-edited';
+    $('discover').hidden = secret;
     date();
     show('content');
+    // a video is there as long as it takes to see it, and a little more
+    count(what, videoUrl ? Math.max(30, Math.ceil(photo.durationSec ?? 60) + 15) : 30);
   }
+
+  /** The seconds of the photo, then it is no longer in the page. */
+  function count(what, seconds) {
+    const end = Date.now() + seconds * 1000;
+    const arc = document.querySelector('.ring circle + circle');
+    const step = () => {
+      const left = Math.max(0, (end - Date.now()) / 1000);
+      $('seconds').textContent = Math.ceil(left);
+      arc.style.strokeDashoffset = 100 - (left / seconds) * 100;
+      if (left) return;
+      clearInterval(timer);
+      if (what.pause) { what.pause(); what.removeAttribute('src'); what.removeAttribute('poster'); what.load(); } else what.width = what.height = 0;
+      what.remove();
+      photo = null;
+      secret ? keep() : show('used');
+    };
+    const timer = setInterval(step, 200);
+    step();
+  }
+
+  // the proof of having opened a private link: it stays in this browser, also while the app is being installed
+  const KEEP = `elsewatcher.keep.${code}`;
+  let proof = null;
+  function remember(it) {
+    proof = it;
+    try { localStorage.setItem(KEEP, JSON.stringify(it)); } catch { /* it lasts as long as this page */ }
+  }
+  function kept() {
+    try { proof ??= JSON.parse(localStorage.getItem(KEEP)); } catch { /* none */ }
+    return !!proof && proof.until > Date.now();
+  }
+  function forget() {
+    try { localStorage.removeItem(KEEP); } catch { /* none */ }
+    proof = null;
+    show('gone');
+  }
+  const wants = async () => {
+    try {
+      const answer = await fetch(`${API}/want`, { method: 'POST', keepalive: true, body: JSON.stringify({ claim: proof.claim }) });
+      if (answer.status === 404) return forget();
+      if (!answer.ok) return;
+      const { left, qr } = await answer.json();
+      remember({ ...proof, until: Date.now() + left * 1000 });
+      if (android) return;
+      // opened on a computer: the same page goes to the phone
+      $('qr').src = qr;
+      $('qr').hidden = $('on-phone').hidden = false;
+      $('take').hidden = $('lock').hidden = true;
+    } catch { /* no network: the button is still there */ }
+  };
+  let ticking;
+  function keep() {
+    if (!kept()) return forget();
+    show('keep');
+    const back = new URL(location.pathname, location.href);
+    back.searchParams.set('app', 'no');
+    if (android) $('take').href = `intent://p/${code}?k=${proof.claim}#Intent;scheme=elsewatcher;package=com.elsewatcher.mobile;S.browser_fallback_url=${encodeURIComponent(back.href)};end`;
+    $('no-app').hidden = new URLSearchParams(location.search).get('app') !== 'no';
+    clearInterval(ticking);
+    const step = () => {
+      if (!kept()) { clearInterval(ticking); return forget(); }
+      const left = Math.ceil((proof.until - Date.now()) / 1000);
+      document.querySelectorAll('.left').forEach((el) => { el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; });
+    };
+    ticking = setInterval(step, 500);
+    step();
+  }
+  // on Android the link itself opens the app; the server is told meanwhile
+  $('take').addEventListener('click', (e) => { if (!android) e.preventDefault(); void wants(); });
+  // from the QR shown on a computer: the proof is after the #, and does not stay in the address
+  const given = secret && /^#([\w-]{20,64})$/.exec(location.hash)?.[1];
+  if (given) {
+    remember({ claim: given, until: Date.now() + 600_000 });
+    history.replaceState(null, '', location.pathname);
+    void wants();
+  }
+
+  // what a page can do against copies: no menu, no dragging, no printing, and the photo is covered while one is elsewhere
+  for (const what of ['contextmenu', 'dragstart', 'copy', 'cut', 'selectstart']) document.addEventListener(what, (e) => e.preventDefault());
+  const cover = (on) => $('picture').classList.toggle('covered', on);
+  // on what happens, not on document.hasFocus(): inside the browsers of the chats it can be false for ever
+  const look = () => cover(document.hidden);
+  addEventListener('blur', () => cover(true));
+  for (const what of ['focus', 'pointerdown']) addEventListener(what, look);
+  document.addEventListener('visibilitychange', look);
+  let back;
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && 'spu'.includes(e.key.toLowerCase())) e.preventDefault();
+    if (e.key !== 'PrintScreen' && !(e.metaKey && e.shiftKey)) return;
+    cover(true);
+    clearTimeout(back);
+    back = setTimeout(look, 1500);
+  });
+  document.addEventListener('keyup', (e) => { if (e.key === 'PrintScreen') void navigator.clipboard?.writeText('').catch(() => undefined); });
+
   // one button: the app where it is installed, with the photo in it; otherwise the store, or the site
   document.querySelectorAll('[data-go]').forEach((a) => {
     const site = STORE || new URL('/', location.href).href;
-    a.href = code && /android/i.test(navigator.userAgent) ? `intent://f/${code}#Intent;scheme=elsewatcher;package=com.elsewatcher.mobile;S.browser_fallback_url=${encodeURIComponent(site)};end` : site;
+    a.href = code && !secret && android ? `intent://f/${code}#Intent;scheme=elsewatcher;package=com.elsewatcher.mobile;S.browser_fallback_url=${encodeURIComponent(site)};end` : site;
   });
   $('ask').addEventListener('click', () => void open());
   $('again').addEventListener('click', () => void load());
