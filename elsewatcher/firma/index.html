@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Una foto di ElseWatcher</title>
-<meta name="title-it" content="Una foto di ElseWatcher">
-<meta name="title-en" content="A photo from ElseWatcher">
-<meta name="description" content="Una foto condivisa da ElseWatcher: si apre una volta sola.">
+<title>Una foto per te</title>
+<meta name="title-it" content="Una foto per te">
+<meta name="title-en" content="A photo for you">
+<meta name="description" content="ElseWatcher">
+<meta property="og:title" content="Una foto per te">
+<meta property="og:description" content="ElseWatcher">
 <meta name="theme-color" content="#f5f7fa">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -14,68 +16,69 @@
 <link rel="icon" href="/assets/icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <style>
-main { min-height: 62vh; padding-top: .8rem; padding-bottom: 3rem; }
-#content { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1.4rem 2.6rem; align-items: center; }
-#content img, #content video { display: block; width: 100%; max-height: 78vh; object-fit: contain; border-radius: 18px; background: #0f1626; }
-h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
-.where { font-weight: 800; margin-top: 1rem; overflow-wrap: anywhere; }
-.words { overflow-wrap: anywhere; }
-.soft, .note { color: var(--soft); }
-.note { font-size: .95rem; }
-.tag { display: inline-block; margin-top: 1rem; padding: .3rem .9rem; border-radius: 999px; background: var(--line); font-size: .95rem; }
-.actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.6rem; }
-.state { display: grid; min-height: 52vh; align-content: center; justify-items: start; }
-@media (max-width: 760px) { #content { grid-template-columns: minmax(0, 1fr); } }
+main { min-height: 74vh; padding-top: .4rem; padding-bottom: 2.4rem; }
+.card { position: relative; display: grid; place-content: center; justify-items: center; gap: 2.1rem; width: 100%; max-width: 46rem; height: min(66vh, 40rem); margin: 0 auto; border: 0; border-radius: 22px; overflow: hidden; }
+.clock { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; border: 3px solid #fff; background: #0f1626a6; }
+.clock svg { width: 50%; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* invented colours: nothing of the real photo arrives before the tap */
+#ask { cursor: pointer; background: #5d86ab; }
+#ask::before { content: ""; position: absolute; inset: -40px; background: radial-gradient(circle at 30% 25%, #7fc4ee, transparent 55%), radial-gradient(circle at 75% 70%, #f9a25c, transparent 50%), radial-gradient(circle at 20% 85%, #1f4f83, transparent 55%); animation: drift 9s ease-in-out infinite alternate; }
+#ask::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(#fff9 .9px, transparent 1.2px), radial-gradient(#fff6 .8px, transparent 1px); background-size: 13px 11px, 9px 15px; background-position: 0 0, 5px 7px; animation: dust 7s linear infinite; }
+#ask .clock { z-index: 1; transition: transform .2s; }
+#ask:hover .clock { transform: scale(1.06); }
+#ask:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+@keyframes drift { to { transform: translate(22px, -18px) scale(1.06); } }
+@keyframes dust { to { background-position: 13px -22px, -4px 22px; } }
+@media (prefers-reduced-motion: reduce) { #ask::before, #ask::after { animation: none; } }
+#used, #gone { background: var(--line); }
+.over { border: 0; background: #b3c0cd; }
+.over::before, .over::after { content: ""; position: absolute; height: 92px; transform: rotate(45deg); }
+.over::before { width: 9px; background: #b3c0cd; }
+.over::after { width: 3px; height: 62px; background: #fff; }
+#content { max-width: 46rem; margin: 0 auto; }
+#picture { position: relative; }
+#picture img, #picture video { display: block; width: 100%; max-height: 72vh; object-fit: contain; border-radius: 22px; background: #0f1626; }
+#picture .clock { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-width: 2px; pointer-events: none; }
+h1 { font-size: 1.5rem; margin: 1rem 0 0; overflow-wrap: anywhere; }
+#content p { margin: .15rem 0 0; overflow-wrap: anywhere; }
+#content .button { display: flex; margin-top: 1.3rem; }
+.soft { color: var(--soft); }
+.tag { display: inline-block; margin-top: .8rem; padding: .3rem .9rem; border-radius: 999px; background: var(--line); font-size: .95rem; }
+#wait { background: var(--line); }
+.heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<header class="wrap top">
-  <a href="/"><img src="/assets/logo.png" alt="ElseWatcher" width="185" height="34"></a>
-  <div class="langs" role="group" aria-label="Lingua / Language"><button type="button" data-set="it">Italiano</button><button type="button" data-set="en">English</button></div>
-</header>
+<header class="wrap top"><a href="/"><img src="/assets/logo.png" alt="ElseWatcher" width="185" height="34"></a></header>
 <main class="wrap">
-  <p id="wait" class="soft" role="status"><span lang="it">Un momento…</span><span lang="en">One moment…</span></p>
-  <div class="state" id="ask" hidden>
-    <h1><span lang="it">Hai una foto da vedere</span><span lang="en">There is a photo for you</span></h1>
-    <p class="lead"><span lang="it">Si apre una volta sola: tocca quando vuoi vederla.</span><span lang="en">It opens only once: tap when you are ready.</span></p>
-    <div class="actions"><button class="button" type="button" id="see"><span lang="it">Guarda la foto</span><span lang="en">See the photo</span></button></div>
-  </div>
+  <div class="card" id="wait" role="status"><span class="heard"><span lang="it">Un momento…</span><span lang="en">One moment…</span></span></div>
+  <button class="card" type="button" id="ask" hidden>
+    <span class="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+    <!-- only for who listens to the page: the sign of the clock says it to the others -->
+    <span class="heard"><span lang="it">Apri la foto, una volta sola</span><span lang="en">Open the photo, only once</span></span>
+  </button>
   <article id="content" hidden>
-    <div id="picture"></div>
-    <div>
-      <h1><span lang="it">Pubblicata da </span><span lang="en">Published by </span><span id="who"></span></h1>
-      <p class="words" id="caption"></p>
-      <p class="where" id="where"></p>
-      <p class="soft" id="when" style="margin-top:0"></p>
-      <span class="tag" id="ai" hidden><span lang="it">Creata con l’AI, lo dice il file</span><span lang="en">Made with AI, the file says so</span></span>
-      <span class="tag" id="ai-edited" hidden><span lang="it">Ritoccata con l’AI, lo dice il file</span><span lang="en">Edited with AI, the file says so</span></span>
-      <div class="actions">
-        <a class="button" data-store="yes" hidden href="#"><span lang="it">Scarica l’app</span><span lang="en">Get the app</span></a>
-        <a class="button dark" data-app hidden href="#"><span lang="it">Apri nell’app</span><span lang="en">Open in the app</span></a>
-        <a class="button dark" data-store="no" href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
-      </div>
-      <p class="note"><span lang="it">Chiusa questa pagina, la foto si rivede solo nell’app. Il nome è di chi l’ha pubblicata su ElseWatcher: non prova di chi sia la foto.</span><span lang="en">Once this page is closed, the photo can be seen again only in the app. The name is of who published it on ElseWatcher: it does not prove whose photo it is.</span></p>
-    </div>
+    <div id="picture"><span class="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span></div>
+    <h1 id="who"></h1>
+    <p id="caption"></p>
+    <p class="soft" id="where"></p>
+    <span class="tag" id="ai" hidden><span lang="it">Creata con l’AI, lo dice il file</span><span lang="en">Made with AI, the file says so</span></span>
+    <span class="tag" id="ai-edited" hidden><span lang="it">Ritoccata con l’AI, lo dice il file</span><span lang="en">Edited with AI, the file says so</span></span>
+    <a class="button" data-go href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
   </article>
-  <div class="state" id="used" hidden>
-    <h1><span lang="it">Questo link è scaduto</span><span lang="en">This link has expired</span></h1>
-    <p class="lead"><span lang="it">La foto è già stata aperta. Per vederla scarica l’app ufficiale di ElseWatcher.</span><span lang="en">The photo has already been opened. To see it, get the official ElseWatcher app.</span></p>
-    <div class="actions">
-      <a class="button" data-store="yes" hidden href="#"><span lang="it">Scarica da Google Play</span><span lang="en">Get it on Google Play</span></a>
-      <a class="button dark" data-app hidden href="#"><span lang="it">Ho già l’app: apri la foto</span><span lang="en">I have the app: open the photo</span></a>
-      <a class="button dark" data-store="no" href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
-    </div>
-    <p class="note" data-store="no"><span lang="it">L’app sta per arrivare su Google Play.</span><span lang="en">The app is coming soon to Google Play.</span></p>
+  <div class="card" id="used" hidden>
+    <span class="clock over"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+    <span class="heard" role="status"><span lang="it">La foto è già stata aperta</span><span lang="en">The photo has already been opened</span></span>
+    <a class="button" data-go href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
   </div>
-  <div class="state" id="gone" hidden>
-    <h1><span lang="it">Questo contenuto non è più disponibile</span><span lang="en">This content is no longer available</span></h1>
-    <p class="lead"><span lang="it">Chi l’ha pubblicato può averlo tolto, o il codice non è giusto.</span><span lang="en">Whoever published it may have removed it, or the code is not right.</span></p>
-    <div class="actions"><a class="button dark" href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a></div>
+  <div class="card" id="gone" hidden>
+    <strong><span lang="it">Questa foto non c’è più</span><span lang="en">This photo is no longer here</span></strong>
+    <a class="button" href="/"><span lang="it">Scopri ElseWatcher</span><span lang="en">Discover ElseWatcher</span></a>
   </div>
-  <div class="state" id="failed" hidden>
-    <h1><span lang="it">Non riesco a caricare la foto</span><span lang="en">I cannot load the photo</span></h1>
-    <p class="lead"><span lang="it">Controlla la connessione e riprova.</span><span lang="en">Check your connection and try again.</span></p>
-    <div class="actions"><button class="button" type="button" id="again"><span lang="it">Riprova</span><span lang="en">Try again</span></button></div>
+  <div class="card" id="failed" hidden>
+    <strong><span lang="it">Non riesco a caricare la foto</span><span lang="en">I cannot load the photo</span></strong>
+    <button class="button" type="button" id="again"><span lang="it">Riprova</span><span lang="en">Try again</span></button>
   </div>
 </main>
 <footer><div class="wrap">
@@ -93,7 +96,8 @@ h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
   const show = (id) => ['wait', 'ask', 'content', 'used', 'gone', 'failed'].forEach((one) => { $(one).hidden = one !== id; });
   let photo = null;
   // the times of ElseWatcher are those of the clock where the picture was taken
-  const date = () => { if (photo) $('when').textContent = new Date(photo.takenAt).toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+  let place = '';
+  const date = () => { if (photo) $('where').textContent = [place, new Date(photo.takenAt).toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })].filter(Boolean).join(' · '); };
   document.addEventListener('lang', date);
 
   const SEEN = `elsewatcher.seen.${code}`;
@@ -130,21 +134,22 @@ h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
     if (photo.videoUrl) Object.assign(what, { src: photo.videoUrl, poster: photo.largeUrl, controls: true, playsInline: true, preload: 'none' });
     else Object.assign(what, { src: photo.largeUrl, alt: photo.title || answer.place });
     if (photo.width && photo.height) what.style.aspectRatio = `${photo.width} / ${photo.height}`;
-    $('picture').replaceChildren(what);
+    $('picture').prepend(what);
     // written as text: what people write is never read as a page
     $('who').textContent = photo.authorName ?? 'ElseWatcher';
     $('caption').textContent = photo.title ?? '';
-    $('where').textContent = answer.place;
+    place = answer.place ?? '';
     $('ai').hidden = photo.declared !== 'ai';
     $('ai-edited').hidden = photo.declared !== 'ai-edited';
     date();
     show('content');
   }
-  if (code && /android/i.test(navigator.userAgent)) document.querySelectorAll('[data-app]').forEach((a) => {
-    a.href = `intent://f/${code}#Intent;scheme=elsewatcher;package=com.elsewatcher.mobile;S.browser_fallback_url=${encodeURIComponent(STORE || new URL('/', location.href).href)};end`;
-    a.hidden = false;
+  // one button: the app where it is installed, with the photo in it; otherwise the store, or the site
+  document.querySelectorAll('[data-go]').forEach((a) => {
+    const site = STORE || new URL('/', location.href).href;
+    a.href = code && /android/i.test(navigator.userAgent) ? `intent://f/${code}#Intent;scheme=elsewatcher;package=com.elsewatcher.mobile;S.browser_fallback_url=${encodeURIComponent(site)};end` : site;
   });
-  $('see').addEventListener('click', () => void open());
+  $('ask').addEventListener('click', () => void open());
   $('again').addEventListener('click', () => void load());
   void load();
 }
